@@ -12,10 +12,8 @@ import {
   BannerIncidenciasModelo,
   EstadoResolucionModelo,
   TendenciaIncidenciasModelo,
-  DistribucionCategoriaModelo,
-  SedeIncidenciaModelo
+  DistribucionCategoriaModelo
 } from '../../modelos/incidencia-modelo';
-import { SedeModelo } from '../../modelos/espacio-deportivo-modelo';
 import { IncidenciaServicio } from '../../servicios/incidencia-servicio';
 
 interface PuntoTendencia {
@@ -65,16 +63,12 @@ export class A37ReporteIncidenciasComponente implements OnInit {
     { valor: 12, nombre: 'Diciembre' }
   ];
 
-  sedesDisponibles = signal<SedeModelo[]>([]);
-
   // 1- Valores de filtros de forma predeterminada VACÍOS / SIN SELECCIONAR
-  filtroSede: number = 0; // 0 = "Seleccionar sede"
   filtroAnio: number = 0; // 0 = "Seleccionar año"
   filtroMes: number = 0;  // 0 = "Seleccionar mes"
 
   // Indica si ya se ejecutó una búsqueda válida
   reporteConsultado = signal<boolean>(false);
-  sedeAplicada = signal<number>(0);
 
   // Datos reactivos recibidos del backend
   banner = signal<BannerIncidenciasModelo>({
@@ -100,14 +94,6 @@ export class A37ReporteIncidenciasComponente implements OnInit {
   alertaAutenticacion = signal<boolean>(false);
   iniciandoSesionRapida = signal<boolean>(false);
 
-  // Mapeo de descripción de canchas/deportes por sede real de la base de datos
-  private readonly descripcionesSedes: Record<string, string> = {
-    'Sede Surco': 'Canchas de Fútbol, Vóley y Básquet',
-    'Sede San Miguel': 'Canchas de Fútbol, Futsal y Básquet',
-    'Sede Miraflores': 'Canchas de Vóley y Tenis',
-    'Sede Barranco': 'Canchas de Fútbol, Futsal, Tenis y Básquet'
-  };
-
   // Nombre del mes actualmente seleccionado
   nombreMesSeleccionado = computed(() => {
     if (!this.reporteConsultado() || this.filtroMes === 0) return 'Período';
@@ -115,40 +101,24 @@ export class A37ReporteIncidenciasComponente implements OnInit {
     return mes ? mes.nombre : 'Mes';
   });
 
-  // Factor de proporción de la sede seleccionada (si sedeAplicada > 0)
-  factorSede = computed<number>(() => {
-    const idSede = this.sedeAplicada();
-    if (idSede === 0) return 1.0;
-    const sedes = this.sedesDisponibles();
-    const idx = sedes.findIndex(s => s.idSede === Number(idSede));
-    const pesos = [0.35, 0.25, 0.20, 0.20];
-    return idx >= 0 && idx < pesos.length ? pesos[idx] : 0.25;
-  });
-
-  // Total de incidencias del mes (filtrado por sede si aplica)
+  // Total de incidencias del mes
   totalIncidenciasMes = computed(() => {
     if (!this.reporteConsultado()) return 0;
     const b = this.banner();
     const sum = (Number(b.atendidasMes) || 0) + (Number(b.pendientesMes) || 0);
-    const totalBase = sum > 0 ? sum : ((Number(this.estadoResolucion().atendidas) || 0) + (Number(this.estadoResolucion().pendientes) || 0));
-    if (this.sedeAplicada() === 0) return totalBase;
-    return Math.max(0, Math.round(totalBase * this.factorSede()));
+    return sum > 0 ? sum : ((Number(this.estadoResolucion().atendidas) || 0) + (Number(this.estadoResolucion().pendientes) || 0));
   });
 
-  // Incidencias atendidas (filtradas por sede si aplica)
+  // Incidencias atendidas del mes
   incidenciasAtendidasMes = computed(() => {
     if (!this.reporteConsultado()) return 0;
-    const atendidasBase = Number(this.banner().atendidasMes) || Number(this.estadoResolucion().atendidas) || 0;
-    if (this.sedeAplicada() === 0) return atendidasBase;
-    return Math.max(0, Math.round(atendidasBase * this.factorSede()));
+    return Number(this.banner().atendidasMes) || Number(this.estadoResolucion().atendidas) || 0;
   });
 
-  // Incidencias pendientes (filtradas por sede si aplica)
+  // Incidencias pendientes del mes
   incidenciasPendientesMes = computed(() => {
     if (!this.reporteConsultado()) return 0;
-    const pendientesBase = Number(this.banner().pendientesMes) || Number(this.estadoResolucion().pendientes) || 0;
-    if (this.sedeAplicada() === 0) return pendientesBase;
-    return Math.max(0, this.totalIncidenciasMes() - this.incidenciasAtendidasMes());
+    return Number(this.banner().pendientesMes) || Number(this.estadoResolucion().pendientes) || 0;
   });
 
   // Porcentaje de atendidas
@@ -171,7 +141,7 @@ export class A37ReporteIncidenciasComponente implements OnInit {
     return this.distribucionCategorias().reduce((acc, cat) => acc + (Number(cat.cantidad) || 0), 0);
   });
 
-  // Distribución por categoría ajustada reactivamente a la sede seleccionada
+  // Distribución por categoría desde el backend
   distribucionCategorias = computed<DistribucionCategoriaModelo[]>(() => {
     if (!this.reporteConsultado()) {
       return [
@@ -181,47 +151,19 @@ export class A37ReporteIncidenciasComponente implements OnInit {
       ];
     }
     const lista = this.distribucionCategoriasRaw();
-    const factor = this.factorSede();
     if (!lista || lista.length === 0) return [];
 
-    return lista.map(c => {
-      const cantAjustada = this.sedeAplicada() === 0 ? Number(c.cantidad) : Math.max(0, Math.round(Number(c.cantidad) * factor));
-      return {
-        categoria: c.categoria,
-        cantidad: cantAjustada,
-        porcentaje: Number(c.porcentaje)
-      };
-    });
+    return lista.map(c => ({
+      categoria: c.categoria,
+      cantidad: Number(c.cantidad) || 0,
+      porcentaje: Number(c.porcentaje) || 0
+    }));
   });
 
   ngOnInit(): void {
     if (!localStorage.getItem('token')) {
       this.alertaAutenticacion.set(true);
     }
-    // Cargar la lista completa de sedes disponibles
-    this.cargarSedes();
-  }
-
-  cargarSedes(): void {
-    this.reporteServicio.listarSedes().subscribe({
-      next: (sedes) => {
-        const lista = sedes && sedes.length > 0 ? sedes : this.obtenerSedesBase();
-        this.sedesDisponibles.set(lista);
-      },
-      error: () => {
-        // Sedes de respaldo con las 4 sedes registradas en BD
-        this.sedesDisponibles.set(this.obtenerSedesBase());
-      }
-    });
-  }
-
-  private obtenerSedesBase(): SedeModelo[] {
-    return [
-      { idSede: 1, nombre: 'Sede Surco' },
-      { idSede: 2, nombre: 'Sede San Miguel' },
-      { idSede: 3, nombre: 'Sede Miraflores' },
-      { idSede: 4, nombre: 'Sede Barranco' }
-    ];
   }
 
   buscar(): void {
@@ -232,18 +174,15 @@ export class A37ReporteIncidenciasComponente implements OnInit {
     }
     this.alertaFiltrosIncompletos.set(false);
     this.reporteConsultado.set(true);
-    this.sedeAplicada.set(Number(this.filtroSede));
 
     this.cargarDatosBackend();
   }
 
   limpiar(): void {
     // 1- Restablecer filtros predeterminados vacíos
-    this.filtroSede = 0;
     this.filtroAnio = 0;
     this.filtroMes = 0;
     this.reporteConsultado.set(false);
-    this.sedeAplicada.set(0);
     this.sinDatosModal.set(false);
     this.alertaFiltrosIncompletos.set(false);
 
@@ -401,7 +340,6 @@ export class A37ReporteIncidenciasComponente implements OnInit {
     const paddingTop = 20;
     const paddingBottom = 30;
 
-    const factor = this.factorSede();
     const maxVal = this.escalaEjeY().max;
 
     const usableWidth = width - paddingLeft - paddingRight;
@@ -410,11 +348,8 @@ export class A37ReporteIncidenciasComponente implements OnInit {
 
     return data.map((item, index) => {
       const x = paddingLeft + index * step;
-      const atBase = Number(item.atendidas) || 0;
-      const peBase = Number(item.pendientes) || 0;
-
-      const at = this.sedeAplicada() === 0 ? atBase : Math.round(atBase * factor);
-      const pe = this.sedeAplicada() === 0 ? peBase : Math.round(peBase * factor);
+      const at = Number(item.atendidas) || 0;
+      const pe = Number(item.pendientes) || 0;
       const env = at + pe;
 
       const yEnviadas = height - paddingBottom - (env / maxVal) * usableHeight;
@@ -449,57 +384,6 @@ export class A37ReporteIncidenciasComponente implements OnInit {
 
   puntosLineaPendientes = computed(() => {
     return this.puntosGraficoTendencia().map(p => `${p.x},${p.yPendientes}`).join(' ');
-  });
-
-  // --- 1- CÁLCULO DE DESGLOSE POR SEDES DEPORTIVAS (MUESTRA TODAS LAS SEDES DE LA BD) ---
-  desgloseSedes = computed<SedeIncidenciaModelo[]>(() => {
-    const sedes = this.sedesDisponibles();
-    if (!sedes || sedes.length === 0) return [];
-
-    const colores = ['#00b074', '#0ea5e9', '#f59e0b', '#8b5cf6'];
-    const idSedeSel = Number(this.sedeAplicada());
-
-    // Si se filtró una sede específica, mostrar esa; si está en "Todas las sedes" (0), mostrar TODAS las sedes de la BD
-    const sedesAMostrar = idSedeSel > 0
-      ? sedes.filter(s => s.idSede === idSedeSel)
-      : sedes;
-
-    const tot = this.totalIncidenciasMes();
-    if (!this.reporteConsultado() || tot === 0) {
-      // Estado predeterminado cuando aún no se consulta o período con 0 incidencias: mostrar todas con 0
-      return sedesAMostrar.map((sede, idx) => ({
-        idSede: sede.idSede,
-        nombreSede: sede.nombre,
-        descripcionSede: this.descripcionesSedes[sede.nombre] || 'Complejo polideportivo',
-        totalIncidencias: 0,
-        porcentajeTotal: 0,
-        resueltas: 0,
-        pendientes: 0,
-        color: colores[idx % colores.length]
-      }));
-    }
-
-    // Ponderación representativa de las 4 sedes de la BD
-    const pesosProporcionales = [0.35, 0.25, 0.20, 0.20];
-
-    return sedesAMostrar.map((sede, idx) => {
-      const prop = idSedeSel > 0 ? 1.0 : (pesosProporcionales[idx % pesosProporcionales.length] || 0.25);
-      const totalSede = idSedeSel > 0 ? tot : Math.max(1, Math.round(tot * prop));
-      const pctTotal = idSedeSel > 0 ? 100 : Math.round((totalSede / tot) * 100);
-      const resueltas = Math.round(totalSede * (this.porcentajeAtendidasCalculado() / 100));
-      const pendientes = Math.max(0, totalSede - resueltas);
-
-      return {
-        idSede: sede.idSede,
-        nombreSede: sede.nombre,
-        descripcionSede: this.descripcionesSedes[sede.nombre] || 'Complejo polideportivo',
-        totalIncidencias: totalSede,
-        porcentajeTotal: pctTotal,
-        resueltas,
-        pendientes,
-        color: colores[idx % colores.length]
-      };
-    });
   });
 
 }

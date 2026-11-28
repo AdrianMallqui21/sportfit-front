@@ -1,5 +1,10 @@
 <div class="reporte-pagina">
 
+  <!-- LOGOTIPO SUPERIOR DERECHO -->
+  <div class="cabecera-logo">
+    <img src="/loge-sportfit.png" alt="SportFit" class="logotipo-sportfit" (error)="$any($event.target).style.display = 'none'">
+  </div>
+
   <!-- ENCABEZADO SUPERIOR -->
   <header class="header-banner">
     <div class="header-texto">
@@ -41,19 +46,6 @@
         </div>
 
         <div class="filtro-controles-fila">
-          <!-- SEDE -->
-          <div class="grupo-control">
-            <span class="label-inline">Sede</span>
-            <div class="select-pill-wrapper">
-              <select [(ngModel)]="filtroSede" class="select-pill">
-                <option [value]="0">Seleccionar sede</option>
-                @for (sede of sedesDisponibles(); track sede.idSede) {
-                  <option [value]="sede.idSede">{{ sede.nombre }}</option>
-                }
-              </select>
-            </div>
-          </div>
-
           <!-- AÑO (PREDETERMINADO VACÍO: SELECCIONAR AÑO) -->
           <div class="grupo-control">
             <span class="label-inline">Año</span>
@@ -297,48 +289,6 @@
             <span>40%</span>
             <span>50%</span>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PANEL 3: DESGLOSE DE INCIDENCIAS POR SEDES DEPORTIVAS (MUESTRA TODAS LAS SEDES DE BD) -->
-    <div class="card-blanca panel-grafico">
-      <div class="panel-header-fila">
-        <h3 class="panel-titulo-oscuro">DESGLOSE DE INCIDENCIAS POR SEDES DEPORTIVAS</h3>
-      </div>
-
-      <div class="sedes-lista">
-        @for (sede of desgloseSedes(); track sede.idSede) {
-          <div class="sede-fila-item">
-            <div class="sede-header-linea">
-              <div class="sede-identificador">
-                <span class="punto-sede-dot" [style.background-color]="sede.color"></span>
-                <span class="sede-nombre-bold">{{ sede.nombreSede }}</span>
-                <span class="sede-disciplinas-texto">({{ sede.descripcionSede }})</span>
-              </div>
-              <span class="sede-total-cifra">{{ sede.totalIncidencias }} incidencias ({{ sede.porcentajeTotal }}%)</span>
-            </div>
-
-            <!-- Barra combinada: Atendidas (oscura) vs Pendientes (amarilla) -->
-            <div class="barra-combinada-carril">
-              <div class="segmento-oscura" [style.width.%]="sede.totalIncidencias > 0 ? ((sede.resueltas / sede.totalIncidencias) * 100) : 0"></div>
-              <div class="segmento-amarilla" [style.width.%]="sede.totalIncidencias > 0 ? ((sede.pendientes / sede.totalIncidencias) * 100) : 0"></div>
-            </div>
-
-            <div class="sede-subdetalles">
-              <span>{{ sede.resueltas }} resueltas</span>
-              <span>{{ sede.pendientes }} pendientes</span>
-            </div>
-          </div>
-        }
-      </div>
-
-      <!-- Pie del desglose mostrando la cantidad total de sedes activas -->
-      <div class="sedes-pie-fila">
-        <span class="complejos-activos-texto">{{ desgloseSedes().length }} complejos activos</span>
-        <div class="leyenda-sedes-inline">
-          <span class="leyenda-tag"><span class="caja-color oscura"></span> Atendidas</span>
-          <span class="leyenda-tag"><span class="caja-color amarilla"></span> Pendientes</span>
         </div>
       </div>
     </div>

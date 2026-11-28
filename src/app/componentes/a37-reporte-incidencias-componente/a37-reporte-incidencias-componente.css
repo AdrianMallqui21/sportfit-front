@@ -13,6 +13,19 @@
   margin: 0 auto;
 }
 
+.cabecera-logo {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.logotipo-sportfit {
+  display: block;
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+}
+
 /* ==========================================================================
    ESTILOS GENERALES DE TARJETAS BLANCAS
    ========================================================================== */
@@ -368,11 +381,11 @@
 }
 
 /* ==========================================================================
-   SECCIÓN INFERIOR: 3 PANELES EN FILA
+   SECCIÓN INFERIOR: 2 PANELES EN FILA
    ========================================================================== */
 .seccion-inferior-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
