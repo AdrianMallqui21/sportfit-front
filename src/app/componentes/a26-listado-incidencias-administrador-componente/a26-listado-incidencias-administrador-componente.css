@@ -2,19 +2,19 @@
   display: block;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 16px clamp(12px, 2vw, 28px) 24px;
+  padding: 12px clamp(12px, 2vw, 24px) 20px;
   background: #e8f2e2;
 }
 
 .cabecera-sportfit {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .cabecera-sportfit img {
   display: block;
-  width: clamp(120px, 12vw, 185px);
+  width: clamp(96px, 12vw, 122px);
   height: auto;
 }
 
@@ -26,17 +26,17 @@
 }
 
 .encabezado-dashboard {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .encabezado-dashboard mat-card-content {
-  padding: 24px clamp(18px, 3vw, 44px);
+  padding: 16px clamp(16px, 2.4vw, 32px);
 }
 
 .encabezado-dashboard__titulo {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   color: #111;
-  font-size: clamp(1.6rem, 3vw, 3rem);
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
   font-weight: 700;
   line-height: 1.15;
 }
@@ -48,29 +48,29 @@
 .encabezado-dashboard__descripcion {
   margin: 0;
   color: #646b65;
-  font-size: clamp(0.9rem, 1.2vw, 1.125rem);
+  font-size: 0.875rem;
 }
 
 .seccion-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 30px);
+  gap: clamp(10px, 1.5vw, 16px);
 }
 
 .tarjeta-kpi .kpi-contenido {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(12px, 2vw, 28px);
-  min-height: 130px;
+  gap: clamp(10px, 1.5vw, 16px);
+  min-height: 94px;
   box-sizing: border-box;
-  padding: 16px clamp(12px, 2.5vw, 40px);
+  padding: 12px clamp(12px, 1.8vw, 20px);
 }
 
 .circulo-icono {
   display: grid;
   place-items: center;
-  width: clamp(52px, 6vw, 88px);
+  width: clamp(44px, 5vw, 54px);
   aspect-ratio: 1;
   border-radius: 22px;
 }
@@ -78,7 +78,7 @@
 .circulo-icono mat-icon {
   width: 1em;
   height: 1em;
-  font-size: clamp(28px, 3.5vw, 52px);
+  font-size: clamp(24px, 3vw, 28px);
 }
 
 .kpi-azul {
@@ -104,12 +104,12 @@
 
 .kpi-etiqueta {
   color: #646b65;
-  font-size: clamp(0.875rem, 1.2vw, 1.125rem);
+  font-size: 0.8125rem;
   line-height: 1.25;
 }
 
 .kpi-numero {
-  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
   font-weight: 700;
   line-height: 1;
 }
@@ -132,12 +132,12 @@
   }
 
   .tarjeta-kpi .kpi-contenido {
-    min-height: 108px;
+    min-height: 82px;
   }
 }
 
 .seccion-filtros {
-  margin-block: 20px;
+  margin-block: 16px;
 }
 
 .filtro-incidencias {
@@ -147,42 +147,49 @@
 }
 
 .filtro-incidencias > mat-card-content {
-  padding: 14px clamp(16px, 2vw, 32px) 16px;
+  padding: 12px clamp(14px, 2vw, 24px);
 }
 
 .filtro-incidencias__titulo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 12px;
+  gap: 8px;
+  margin: 0 0 10px;
   color: #151915;
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .filtro-incidencias__titulo mat-icon {
   flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
 }
 
 .filtro-incidencias__formulario {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: center;
-  gap: 16px clamp(12px, 2vw, 28px);
+  gap: 12px clamp(10px, 1.5vw, 18px);
 }
 
 .filtro-incidencias__formulario mat-form-field {
+  --mat-form-field-container-height: 44px;
+  --mat-form-field-container-vertical-padding: 12px;
+  --mat-form-field-container-text-size: 0.875rem;
+
   width: 100%;
   min-width: 0;
 }
 
 .filtro-incidencias__acciones {
   display: flex;
-  gap: 12px;
+  gap: 8px;
 }
 
 .filtro-incidencias__acciones button {
-  min-width: 104px;
+  min-width: 88px;
   border-radius: 10px;
   font-weight: 600;
 }
@@ -223,7 +230,7 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: 16px;
 }
 
 .paneles-incidencias > section {
@@ -241,17 +248,20 @@
 }
 
 .seccion-listado table {
+  --mat-table-header-container-height: 44px;
+  --mat-table-row-item-container-height: 44px;
+
   width: 100%;
   min-width: 540px;
 }
 
 .paneles-incidencias h2 {
-  margin: 0 0 12px;
-  font-size: 1.125rem;
+  margin: 0 0 10px;
+  font-size: 1rem;
 }
 
 .seccion-atencion-incidencia mat-card-content {
-  padding: clamp(16px, 2vw, 24px);
+  padding: clamp(12px, 1.5vw, 18px);
 }
 
 .atencion-incidencia__encabezado {
@@ -260,7 +270,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #e3ebe5;
 }
 
@@ -283,8 +293,8 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 8px 12px;
-  margin: 14px 0 18px;
-  padding: 14px;
+  margin: 12px 0 14px;
+  padding: 12px;
   border-radius: 10px;
   background: #f4f7f5;
   font-size: 0.875rem;
@@ -336,7 +346,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .atencion-incidencia__acciones button {

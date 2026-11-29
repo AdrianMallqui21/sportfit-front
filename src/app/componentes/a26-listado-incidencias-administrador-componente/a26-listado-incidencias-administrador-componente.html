@@ -212,7 +212,7 @@
 
           <mat-form-field appearance="outline" class="atencion-incidencia__respuesta">
             <mat-label>Respuesta oficial al cliente</mat-label>
-            <textarea matInput name="respuestaAdmin" [(ngModel)]="respuestaAdmin" rows="5" maxlength="300"
+            <textarea matInput name="respuestaAdmin" [(ngModel)]="respuestaAdmin" rows="4" maxlength="300"
                       placeholder="Escribe la respuesta" [readonly]="enviandoRespuesta() || incidencia.estado !== 'Pendiente'" required></textarea>
           </mat-form-field>
 
