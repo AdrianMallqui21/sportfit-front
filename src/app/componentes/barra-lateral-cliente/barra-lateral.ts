@@ -1,4 +1,6 @@
-import { ChangeDetectorRef, Component, effect, inject} from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, effect, inject} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,10 +28,23 @@ export class BarraLateral {
   private usuarioServicio: ClienteServicio = inject(ClienteServicio);
   private imagenServicio: ImagenServicio = inject(ImagenServicio);
   private detector = inject(ChangeDetectorRef);
+  private breakpointObserver = inject(BreakpointObserver);
+  private destroyRef = inject(DestroyRef);
   nombre: string = '';
   error: string = '';
   imgUsuario: string | null = null;
+  esMovil: boolean = false;
+  menuAbierto: boolean = true;
   constructor() {
+    this.breakpointObserver
+      .observe(['(max-width: 900px)'])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.esMovil = result.matches;
+        this.menuAbierto = !this.esMovil;
+        this.detector.markForCheck();
+      });
+
     effect(() => {
       const nuevaFoto = this.imagenServicio.fotoPerfilActualizada();
       if (nuevaFoto) {
@@ -60,6 +75,13 @@ export class BarraLateral {
   }
 
   router = inject(Router);
+
+  cerrarEnMovil() {
+    if (this.esMovil) {
+      this.menuAbierto = false;
+    }
+  }
+
   //Quitamos las credencialess
   cerrarSesion() {
     localStorage.removeItem('token');

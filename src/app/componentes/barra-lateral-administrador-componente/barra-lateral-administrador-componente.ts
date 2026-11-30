@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -32,6 +32,7 @@ export class BarraLateralAdministradorComponente implements OnInit {
   menuReportesAbierto = signal<boolean>(false);
   enRutaReportes = signal<boolean>(false);
   imgAdmin = signal<string | null>(null);
+  drawerAbierto = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -106,6 +107,21 @@ export class BarraLateralAdministradorComponente implements OnInit {
 
   toggleMenuReportes(): void {
     this.menuReportesAbierto.update(abierto => !abierto);
+  }
+
+  toggleDrawer(): void {
+    this.drawerAbierto.update(abierto => !abierto);
+  }
+
+  cerrarDrawer(): void {
+    this.drawerAbierto.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.drawerAbierto()) {
+      this.cerrarDrawer();
+    }
   }
 
   cerrarSesion(): void {

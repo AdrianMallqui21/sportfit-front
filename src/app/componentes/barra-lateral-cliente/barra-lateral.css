@@ -1,9 +1,10 @@
 .sidenav-container {
   height: 100vh;
+  height: 100dvh;
 }
 
 .menu-lateral {
-  width: 230px;
+  width: min(230px, 80dvw);
   background-color: white;
   border-radius: 0;
   border-right: 1px solid #dddddd;
@@ -104,8 +105,43 @@
 .contenido {
   background-color: #eaf4e5;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 25px;
   box-sizing: border-box;
+  min-width: 0;
+}
+
+.barra-movil-cliente {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .barra-movil-cliente {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #dddddd;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .boton-menu-movil {
+    color: #2c4a3e;
+  }
+
+  .logo-movil {
+    height: 30px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .contenido {
+    padding: 14px 12px;
+    min-height: calc(100dvh - 57px);
+  }
 }
 
 .menu-botones button.activo,
