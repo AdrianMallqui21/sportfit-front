@@ -1,9 +1,13 @@
-<mat-sidenav-container class="sidenav-container">
+<mat-sidenav-container class="sidenav-container" (backdropClick)="menuAbierto = false">
   <!-- Barra lateral -->
-  <mat-sidenav mode="side" opened class="menu-lateral">
+  <mat-sidenav
+    [mode]="esMovil ? 'over' : 'side'"
+    [opened]="menuAbierto"
+    (closedStart)="menuAbierto = false"
+    class="menu-lateral">
     <div class="menu-interior">
       <div class="perfil">
-        <button mat-icon-button routerLink="/notificaciones-cliente" class="campana">
+        <button mat-icon-button routerLink="/notificaciones-cliente" (click)="cerrarEnMovil()" class="campana" aria-label="Notificaciones">
           <mat-icon>notifications</mat-icon>
         </button>
 
@@ -19,11 +23,11 @@
       </div>
 
       <div class="menu-botones">
-        <button mat-button routerLink="/home" routerLinkActive="activo"><mat-icon>home</mat-icon>Home</button>
-        <button mat-button routerLink="/nueva-reserva" routerLinkActive="activo"><mat-icon>add_circle_outline</mat-icon>Nueva reserva</button>
-        <button mat-button routerLink="/mis-reservas" routerLinkActive="activo"><mat-icon>layers</mat-icon>Mis reservas</button>
-        <button mat-button routerLink="/perfil-cliente" routerLinkActive="activo"><mat-icon>person_outline</mat-icon>Cuenta</button>
-        <button mat-button routerLink="/incidencias-cliente" routerLinkActive="activo"><mat-icon>build</mat-icon>Incidentes</button>
+        <button mat-button routerLink="/home" routerLinkActive="activo" (click)="cerrarEnMovil()"><mat-icon>home</mat-icon>Home</button>
+        <button mat-button routerLink="/nueva-reserva" routerLinkActive="activo" (click)="cerrarEnMovil()"><mat-icon>add_circle_outline</mat-icon>Nueva reserva</button>
+        <button mat-button routerLink="/mis-reservas" routerLinkActive="activo" (click)="cerrarEnMovil()"><mat-icon>layers</mat-icon>Mis reservas</button>
+        <button mat-button routerLink="/perfil-cliente" routerLinkActive="activo" (click)="cerrarEnMovil()"><mat-icon>person_outline</mat-icon>Cuenta</button>
+        <button mat-button routerLink="/incidencias-cliente" routerLinkActive="activo" (click)="cerrarEnMovil()"><mat-icon>build</mat-icon>Incidentes</button>
       </div>
 
       <div class="menu-footer">
@@ -37,6 +41,20 @@
 
   <!-- Contenido principal -->
   <mat-sidenav-content>
+    @if (esMovil) {
+      <div class="barra-movil-cliente">
+        <button
+          mat-icon-button
+          type="button"
+          class="boton-menu-movil"
+          (click)="menuAbierto = !menuAbierto"
+          [attr.aria-expanded]="menuAbierto"
+          aria-label="Abrir menú de navegación">
+          <mat-icon>{{ menuAbierto ? 'close' : 'menu' }}</mat-icon>
+        </button>
+        <img src="/loge-sportfit.png" alt="SportFit" class="logo-movil" />
+      </div>
+    }
     <div class="contenido"><ng-content></ng-content></div>
   </mat-sidenav-content>
 </mat-sidenav-container>

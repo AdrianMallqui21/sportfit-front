@@ -1,6 +1,30 @@
 /* You can add global styles to this file, and also import other style files */
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 /* Eliminar el margen predeterminado del navegador en todas las pantallas. */
 body {
   margin: 0;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Evita que las tablas de Angular Material desborden el ancho en móviles */
+.mat-mdc-table {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  app-barra-lateral-administrador-componente + * {
+    min-width: 0;
+    width: 100%;
+    padding-top: 56px;
+  }
 }

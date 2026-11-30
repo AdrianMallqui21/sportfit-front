@@ -1,6 +1,21 @@
-<aside class="barra-lateral-admin">
+<button
+  mat-icon-button
+  type="button"
+  class="boton-menu-admin-movil"
+  (click)="toggleDrawer()"
+  [attr.aria-expanded]="drawerAbierto()"
+  aria-controls="barra-lateral-admin"
+  aria-label="Abrir menú de administración">
+  <mat-icon>{{ drawerAbierto() ? 'close' : 'menu' }}</mat-icon>
+</button>
+
+@if (drawerAbierto()) {
+  <div class="fondo-drawer-admin" (click)="cerrarDrawer()" aria-hidden="true"></div>
+}
+
+<aside id="barra-lateral-admin" class="barra-lateral-admin" [class.abierta]="drawerAbierto()">
   <!-- Botón de Notificaciones (Campana) -->
-  <button mat-icon-button type="button" class="boton-campana" routerLink="/notificaciones" aria-label="Notificaciones">
+  <button mat-icon-button type="button" class="boton-campana" routerLink="/notificaciones" (click)="cerrarDrawer()" aria-label="Notificaciones">
     <mat-icon>notifications</mat-icon>
   </button>
 
@@ -19,7 +34,7 @@
   <!-- NAVEGACIÓN PRINCIPAL -->
   <nav class="navegacion-admin" aria-label="Navegación principal">
     @for (item of enlacesPrincipales; track item.ruta) {
-      <a mat-button class="nav-item" [routerLink]="item.ruta" routerLinkActive="activo">
+      <a mat-button class="nav-item" [routerLink]="item.ruta" routerLinkActive="activo" (click)="cerrarDrawer()">
         <mat-icon>{{ item.icono }}</mat-icon>
         <span>{{ item.texto }}</span>
       </a>
@@ -40,7 +55,7 @@
       @if (menuReportesAbierto()) {
         <div class="submenu-reportes">
           @for (rep of enlacesReportes; track rep.ruta) {
-            <a class="sub-item" [routerLink]="rep.ruta" routerLinkActive="sub-item-activo">
+            <a class="sub-item" [routerLink]="rep.ruta" routerLinkActive="sub-item-activo" (click)="cerrarDrawer()">
               {{ rep.texto }}
             </a>
           }
@@ -49,7 +64,7 @@
     </div>
 
     <!-- Incidencias -->
-    <a mat-button class="nav-item" routerLink="/incidencias" routerLinkActive="activo">
+    <a mat-button class="nav-item" routerLink="/incidencias" routerLinkActive="activo" (click)="cerrarDrawer()">
       <mat-icon>settings</mat-icon>
       <span>Incidencias</span>
     </a>
